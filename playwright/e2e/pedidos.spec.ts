@@ -14,12 +14,18 @@ import { test, expect } from '@playwright/test'
 
 
   // Act
-  await page.getByTestId('search-order-id').fill('VLO-NCS9WW')
-  await page.getByTestId('search-order-button').click()
+  await page.getByRole('textbox', { name: 'Número do Pedido' }).fill('VLO-NCS9WW')
+  await page.getByRole('button', { name: 'Buscar Pedido' }).click()
 
   // Assert
-  await expect(page.getByTestId('order-result-id')).toContainText('VLO-NCS9WW')
-  await expect(page.getByTestId('order-result-status')).toContainText('APROVADO')
+  await expect(page.getByText('APROVADO')).toBeVisible()
+  await expect(page.getByTestId('order-result-VLO-NCS9WW')).toContainText('APROVADO')
+  
+  //await expect(page.getByTestId('order-result-id')).toBeVisible({timeout: 10_000})
+  //await expect(page.getByTestId('order-result-id')).toContainText('VLO-NCS9WW')
+  
+  //await expect(page.getByTestId('order-result-status')).toBeVisible()
+  //await expect(page.getByTestId('order-result-status')).toContainText('APROVADO')
 
 
 })
