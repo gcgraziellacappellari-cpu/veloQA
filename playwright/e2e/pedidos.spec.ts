@@ -18,8 +18,11 @@ import { test, expect } from '@playwright/test'
   await page.getByRole('button', { name: 'Buscar Pedido' }).click()
 
   // Assert
-  await expect(page.getByText('APROVADO')).toBeVisible()
-  await expect(page.getByTestId('order-result-VLO-NCS9WW')).toContainText('APROVADO')
+  await expect(page.getByText('VLO-NCS9WW')).toBeVisible();
+  await expect(page.getByTestId('order-result-VLO-NCS9WW')).toContainText('VLO-NCS9WW');
+  
+  await expect(page.getByText('APROVADO')).toBeVisible();
+  await expect(page.getByTestId('order-result-VLO-NCS9WW')).toContainText('APROVADO');
   
   //await expect(page.getByTestId('order-result-id')).toBeVisible({timeout: 10_000})
   //await expect(page.getByTestId('order-result-id')).toContainText('VLO-NCS9WW')

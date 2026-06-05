@@ -12,25 +12,25 @@ import { defineConfig, devices } from '@playwright/test';
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
-  timeout: 5000,
-  testDir: './playwright/e2e',
-  /* Run tests in files in parallel */
-  fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
-  use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+  // tempo máximo para cada teste completo (30 segundos é o padrão) 
+  timeout: 60_000,
+
+  // tempo máximo para cada assertion/verificação: tovisbible(), tohaveText(), tohaveValue(), etc. (5 segundos é o padrão) 
+  expect: {
+    timeout: 5_000,// não vale a pena , pode deixar teste muito lento. Usar timeout explicito.
+  },
+
+  testDir: './playwright/e2e',
+
+  use: {
+    //tempo máximo para ações interativas como click (), fill()
+    // quando o valor é zero, herda o timeout geral / do teste copleto
+    actionTimeout: 5_000, // padrão vem zero
+
+    // tempo máximo para navegações como goto(), waitforurl()
+     // quando o valor é zero, herda o timeout geral / do teste copleto
+    navigationTimeout: 10_000 // por padrão vem zero
   },
 
   /* Configure projects for major browsers */
