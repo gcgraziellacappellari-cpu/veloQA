@@ -1,34 +1,157 @@
 import { test, expect } from '@playwright/test'
+import { generateOrder } from '../support/helpers'
+import { number } from 'zod'
 
 ///AAA - Arrange, Act, Assert
 ///PAV - Preparar, Agir, Validar
 
-  test('deve consultar um pedido aprovado', async ({ page }) => {       
-  // Arrange
-  await page.goto('http://localhost:5173/')
-    // checkpoint     
-  await expect(page.getByTestId('hero-section').getByRole('heading', { name: 'Velô Sprint' })).toBeVisible()
-  await page.getByRole('link', { name: 'Consultar Pedido' }).click()
-  // checkpoint
-  await expect(page.getByRole('heading')).toContainText('Consultar Pedido')
+test.describe ('Consulta de pedido', ()=>{
 
-
-  // Act
-  await page.getByRole('textbox', { name: 'Número do Pedido' }).fill('VLO-NCS9WW')
-  await page.getByRole('button', { name: 'Buscar Pedido' }).click()
-
-  // Assert
-  await expect(page.getByText('VLO-NCS9WW')).toBeVisible();
-  await expect(page.getByTestId('order-result-VLO-NCS9WW')).toContainText('VLO-NCS9WW');
   
-  await expect(page.getByText('APROVADO')).toBeVisible();
-  await expect(page.getByTestId('order-result-VLO-NCS9WW')).toContainText('APROVADO');
-  
-  //await expect(page.getByTestId('order-result-id')).toBeVisible({timeout: 10_000})
-  //await expect(page.getByTestId('order-result-id')).toContainText('VLO-NCS9WW')
-  
-  //await expect(page.getByTestId('order-result-status')).toBeVisible()
-  //await expect(page.getByTestId('order-result-status')).toContainText('APROVADO')
+  test.beforeEach(async ({page}) => {
 
+     // Arrange
+     await page.goto('http://localhost:5173/')
+     // checkpoint     
+     await expect(page.getByTestId('hero-section').getByRole('heading', { name: 'Velô Sprint' })).toBeVisible()
+     await page.getByRole('link', { name: 'Consultar Pedido' }).click()
+     // checkpoint
+     await expect(page.getByRole('heading')).toContainText('Consultar Pedido')
+
+  })
+  
+
+  test('deve consultar um pedido aprovado', async ({ page }) => {
+
+    // Test Data - massa de dados - número do pedido:
+    //const order = 'VLO-NCS9WW'
+
+    const order ={
+      number: 'VLO-NCS9WW',
+      status: 'APROVADO',
+      color: 'Glacier Blue',
+      wheels: 'sport Wheels',
+      customer: {
+        name: 'Teste novo',
+        email: 'teste@novo.com.br'
+      },
+      payment: 'À Vista'
+    }
+    
+    // Act
+    await page.getByRole('textbox', { name: 'Número do Pedido' }).fill(order.number)
+    await page.getByRole('button', { name: 'Buscar Pedido' }).click()
+       
+    await expect(page.getByTestId(`order-result-${order.number}`)).toMatchAriaSnapshot(`
+      - img
+      - paragraph: Pedido
+      - paragraph: ${order.number}
+      - img
+      - text: ${order.status}
+      - img "Velô Sprint"
+      - paragraph: Modelo
+      - paragraph: Velô Sprint
+      - paragraph: Cor
+      - paragraph: ${order.color}
+      - paragraph: Interior
+      - paragraph: cream
+      - paragraph: Rodas
+      - paragraph: ${order.wheels}
+      - heading "Dados do Cliente" [level=4]
+      - paragraph: Nome
+      - paragraph: ${order.customer.name}
+      - paragraph: Email
+      - paragraph: ${order.customer.email}
+      - paragraph: Loja de Retirada
+      - paragraph
+      - paragraph: Data do Pedido
+      - paragraph: /\\d+\\/\\d+\\/\\d+/
+      - heading "Pagamento" [level=4]
+      - paragraph: ${order.payment}
+      - paragraph: /R\\$ \\d+\\.\\d+,\\d+/
+      `)
+  })
+
+  test('deve consultar um pedido REPROVADO', async ({ page }) => {
+
+    // Test Data - massa de dados - número do pedido:
+    //const order = 'VLO-8Q9X5O'
+
+    const order ={
+      number: 'VLO-8Q9X5O',
+      status: 'REPROVADO',
+      color: 'Glacier Blue',
+      wheels: 'aero Wheels',
+      customer: {
+        name: 'sdds dsds',
+        email: 'dds@email.com'
+      },
+      payment: 'À Vista'
+    }
+    
+    // Act
+    await page.getByRole('textbox', { name: 'Número do Pedido' }).fill(order.number)
+    await page.getByRole('button', { name: 'Buscar Pedido' }).click()
+  
+         
+    await expect(page.getByTestId(`order-result-${order.number}`)).toMatchAriaSnapshot(`
+      - img
+      - paragraph: Pedido
+      - paragraph: ${order.number}
+      - img
+      - text: ${order.status}
+      - img "Velô Sprint"
+      - paragraph: Modelo
+      - paragraph: Velô Sprint
+      - paragraph: Cor
+      - paragraph: ${order.color}
+      - paragraph: Interior
+      - paragraph: cream
+      - paragraph: Rodas
+      - paragraph: ${order.wheels}
+      - heading "Dados do Cliente" [level=4]
+      - paragraph: Nome
+      - paragraph: ${order.customer.name}
+      - paragraph: Email
+      - paragraph: ${order.customer.email}
+      - paragraph: Loja de Retirada
+      - paragraph
+      - paragraph: Data do Pedido
+      - paragraph: /\\d+\\/\\d+\\/\\d+/
+      - heading "Pagamento" [level=4]
+      - paragraph: ${order.payment}
+      - paragraph: /R\\$ \\d+\\.\\d+,\\d+/
+      `)
+  })
+
+
+  test('deve exibir a mensagem quando o pedido não é encontrado', async ({ page }) => {
+  
+    // Test Data - massa de dados - número do pedido:
+    const order = generateOrder()
+     
+    // Act
+    await page.getByRole('textbox', { name: 'Número do Pedido' }).fill(order)
+    await page.getByRole('button', { name: 'Buscar Pedido' }).click()
+  
+    //await expect(page.locator('#root')).toContainText('Pedido não encontrado');
+    //await expect(page.locator('#root')).toContainText('Verifique o número do pedido e tente novamente');
+  
+    //const title = page.getByRole('heading', {name: 'Pedido não encontrado'})
+    //await expect(title).toBeVisible()
+  
+    //const message = page.locator('p', {hasText: 'Verifique o número do pedido e tente novamente'})
+    //await expect(message).toBeVisible()
+  
+    await expect(page.locator('#root')).toMatchAriaSnapshot(`
+      - img
+      - heading "Pedido não encontrado" [level=3]
+      - paragraph: Verifique o número do pedido e tente novamente
+      `)
+  
+  
+  })
 
 })
+
+

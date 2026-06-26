@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { off } from 'node:cluster';
 
 /**
  * Read environment variables from file.
@@ -23,7 +24,12 @@ export default defineConfig({
 
   testDir: './playwright/e2e',
 
+  reporter: 'html',
+
   use: {
+
+    trace: 'on',
+
     //tempo máximo para ações interativas como click (), fill()
     // quando o valor é zero, herda o timeout geral / do teste copleto
     actionTimeout: 5_000, // padrão vem zero
@@ -31,6 +37,7 @@ export default defineConfig({
     // tempo máximo para navegações como goto(), waitforurl()
      // quando o valor é zero, herda o timeout geral / do teste copleto
     navigationTimeout: 10_000 // por padrão vem zero
+      
   },
 
   /* Configure projects for major browsers */
