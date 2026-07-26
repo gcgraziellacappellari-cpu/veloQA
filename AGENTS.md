@@ -2,7 +2,11 @@
 
 ## Cursor Cloud specific instructions
 
-Velô Sprint is a client-only Vite + React + TypeScript SPA (EV configurator/checkout). There is no local backend to run: the app talks to a **hosted** Supabase project whose credentials are committed in `.env` (`VITE_SUPABASE_*`). The `supabase/` folder (migrations + `credit-analysis` edge function) is already deployed to that hosted project; you do NOT need to run `supabase` locally or `supabase db push` for normal development.
+Velô Sprint is a client-only Vite + React + TypeScript SPA (EV configurator/checkout). It talks to a Supabase backend via credentials in `.env` (`VITE_SUPABASE_*`). The `supabase/` folder holds the schema migrations + the `credit-analysis` edge function.
+
+**Backend gotcha (important):** the committed `.env` points at a **hosted** Supabase project (`aeojpipwyfyacupnvubm.supabase.co`) that is currently **unreachable** (DNS `NXDOMAIN` — the project appears deleted). Frontend-only work (landing, configurator, pricing, routing, form validation) works without a backend, but any DB-backed flow (placing an order via `/order`, order lookup via `/lookup`) will fail with `Failed to fetch` until a reachable backend is configured.
+
+To exercise the full order flow locally, run a **local Supabase** stack (needs Docker; not installed by the update script): `yarn supabase start` applies the migrations automatically and prints a local URL + publishable key. Temporarily repoint `.env` at them (`VITE_SUPABASE_URL="http://127.0.0.1:54321"` and the printed publishable key) and restart `yarn dev` (Vite only reads `.env` at startup). Do NOT commit that local `.env` change. `supabase start` also creates an untracked `supabase/.branches/` dir — leave it uncommitted.
 
 ### Package manager
 Use **yarn** (`yarn.lock` is the source of truth). A stray `package-lock.json` also exists; ignore the yarn warning about mixed lockfiles. Dependencies are refreshed by the startup update script (`yarn install`).
