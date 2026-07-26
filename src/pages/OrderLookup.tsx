@@ -145,7 +145,8 @@ const OrderLookup = () => {
                   </div>
                 </div>
                 <div
-                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${
+                  role="status"
+                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium ${
                     searchedOrder.status === 'APROVADO'
                       ? 'bg-green-100 text-green-700'
                       : 'bg-red-100 text-red-700'
